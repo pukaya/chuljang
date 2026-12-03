@@ -119,6 +119,7 @@
       <button id="btn-next" class="btn">다음 ▶</button>
     </div>
     <div class="foot" id="foot-done" hidden>
+      <button id="btn-back5" class="btn ghost">◀ 고치기</button>
       <button id="btn-save" class="btn blue">📄 PDF 저장</button>
       <button id="btn-list" class="btn navy">☰ 목록으로</button>
     </div>
@@ -175,8 +176,8 @@
 
 <!-- 숨은 파일 선택 -->
 <input id="in-camera" type="file" accept="image/*" capture="environment" hidden>
-<input id="in-gallery" type="file" accept="image/*" hidden>
-<input id="in-capture" type="file" accept="image/*" hidden>
+<input id="in-gallery" type="file" accept="image/jpeg,image/png,image/heic,image/heif,image/webp" hidden>
+<input id="in-capture" type="file" accept="image/jpeg,image/png,image/heic,image/heif,image/webp" hidden>
 
 <!-- PDF용 서류를 그리는 곳 (화면 밖) -->
 <div id="paper-host" aria-hidden="true"></div>

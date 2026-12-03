@@ -390,6 +390,23 @@
     go(step + 1);
   });
   $('#btn-home').addEventListener('click', function () { saveNow().then(function () { show('#scr-list'); renderList(); }); });
+  $('#btn-back5').addEventListener('click', function () { go(5); });
+
+  // 폰의 '뒤로가기' = 열린 창 닫기 → 이전 단계 → 목록 (앱 밖으로 나가지 않게)
+  function editing() { return !$('#scr-edit').hidden; }
+  function guard() { try { history.pushState({ app: 1 }, ''); } catch (e) {} }
+  window.addEventListener('popstate', function () {
+    if (!$('#confirm').hidden) { $('#confirm').hidden = true; guard(); return; }
+    if (!$('#sheet').hidden) { $('#sheet').hidden = true; guard(); return; }
+    if (!$('#scr-noexif').hidden) { $('#scr-noexif').hidden = true; guard(); return; }
+    if (!$('#busy').hidden) { guard(); return; }
+    if (editing()) {
+      if (step > 1) { go(step - 1); guard(); }
+      else { saveNow().then(function () { show('#scr-list'); renderList(); }); }
+    }
+  });
+  var _show = show;
+  show = function (id) { _show(id); if (id === '#scr-edit' && !(history.state && history.state.app)) guard(); };
   $('#btn-list').addEventListener('click', function () { show('#scr-list'); renderList(); });
 
   // ---------- PDF ----------
@@ -447,8 +464,14 @@
     var file = new File([pdfBlob], pdfName(), { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       navigator.share({ files: [file], title: '출장신고서' }).catch(function (e) { if (e && e.name !== 'AbortError') { download(); toast('공유가 안 돼서 PDF로 저장했어요. 카톡에서 파일로 보내 주세요.'); } });
-    } else { download(); toast('이 폰은 바로 공유가 안 돼요. 저장된 PDF를 카톡에서 파일로 보내 주세요.'); }
+    } else { download(); toast(inApp() ? '앱 안 브라우저라 공유가 안 돼요. 저장된 PDF를 카톡에서 파일로 보내 주세요.' : '이 브라우저는 바로 공유가 안 돼요. 저장된 PDF를 카톡에서 파일로 보내 주세요.'); }
   });
+
+  // 카톡·네이버 등 앱 안 브라우저면 크롬·사파리로 다시 열기 (파일 공유가 되도록)
+  function inApp() { return /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent); }
+  if (/KAKAOTALK/i.test(navigator.userAgent)) {
+    location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+  }
 
   // ---------- 시작 ----------
   show('#scr-list'); renderList();
