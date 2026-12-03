@@ -1,244 +1,190 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>출장신고서 앱 시안 (확인본)</title>
-<style>
-@font-face{font-family:'GmarketSans';font-weight:500;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff')}
-@font-face{font-family:'GmarketSans';font-weight:700;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff')}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;background:#1E2A4A;color:#1b1b1b;padding:24px}
-h1,h2,.gm{font-family:'GmarketSans','Malgun Gothic',sans-serif}
-.top{color:#fff;margin-bottom:18px}
-.top h1{font-size:28px}.top p{color:#C9D3F0;margin-top:6px;font-size:15px}
-.sec{color:#FFD23F;font-size:20px;margin:26px 0 12px;font-family:'GmarketSans','Malgun Gothic'}
-.row{display:flex;gap:22px;flex-wrap:wrap}
-/* phone */
-.phone{width:340px;height:690px;background:#0E1630;border-radius:34px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.scr{width:100%;height:100%;background:#E9EEF8;border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
-.bar{background:#2F5BEA;color:#fff;padding:14px 16px 10px}
-.bar .t{font-family:'GmarketSans';font-weight:700;font-size:17px}
-.steps{display:flex;gap:4px;margin-top:10px}
-.steps i{flex:1;height:6px;border-radius:3px;background:#5B7EF0}
-.steps i.on{background:#FFD23F}
-.stepname{font-size:12px;margin-top:6px;color:#DDE5FF}
-.body{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
-.q{font-family:'GmarketSans';font-weight:700;font-size:18px;color:#14204A}
-.card{background:#fff;border-radius:14px;padding:12px;border:2px solid #C7D2EE}
-.lab{font-size:12px;color:#4A5578;font-weight:bold;margin-bottom:4px}
-.inp{border:2px solid #9DB0E0;border-radius:10px;padding:10px;font-size:15px;background:#fff}
-.inp.ok{border-color:#1FA463}
-.saved{background:#1FA463;color:#fff;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:bold}
-.btn{margin:0 14px 14px;background:#FF7A1A;color:#fff;text-align:center;border-radius:14px;padding:15px;font-family:'GmarketSans';font-weight:700;font-size:17px}
-.btn2{display:flex;gap:8px;margin:0 14px 14px}.btn2 div{flex:1;text-align:center;border-radius:14px;padding:14px 4px;font-family:'GmarketSans';font-weight:700;font-size:15px;color:#fff}
-.chips{display:flex;gap:6px}
-.chip{flex:1;text-align:center;padding:10px 0;border-radius:10px;background:#fff;border:2px solid #9DB0E0;font-weight:bold}
-.chip.on{background:#2F5BEA;color:#fff;border-color:#2F5BEA}
-.day{display:flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:9px;border:2px solid #C7D2EE}
-.day .d{background:#14204A;color:#fff;border-radius:8px;padding:6px 7px;font-weight:bold;font-size:13px;white-space:nowrap}
-.day .tm{border:2px solid #9DB0E0;border-radius:8px;padding:6px 6px;font-size:14px;font-weight:bold}
-.day .h{margin-left:auto;background:#FF7A1A;color:#fff;border-radius:8px;padding:6px 8px;font-weight:bold;font-size:13px;white-space:nowrap}
-.big{display:flex;align-items:center;justify-content:space-between;background:#14204A;color:#fff;border-radius:14px;padding:12px 16px}
-.big b{font-family:'GmarketSans';font-size:34px;color:#FFD23F}
-.warn{background:#FFE08A;border-left:6px solid #E0A100;border-radius:8px;padding:8px 10px;font-size:12.5px;color:#4A3A00}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ph{background:#fff;border:2px dashed #2F5BEA;border-radius:12px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#2F5BEA;font-weight:bold;position:relative;padding:4px}
-.ph .ic{font-size:30px}
-.ph.fill{border:3px solid #1FA463;background:linear-gradient(135deg,#3C6E91,#7A9F5B);color:#fff}
-.ph .tag{position:absolute;bottom:5px;left:5px;right:5px;background:#1FA463;color:#fff;border-radius:6px;font-size:11px;padding:3px}
-.ph .tag.bad{background:#D62F2F}
-.ph .no{position:absolute;top:5px;left:5px;background:#14204A;color:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;font-size:11px}
-.sign{background:#fff;border:2px solid #9DB0E0;border-radius:12px;height:120px;display:flex;align-items:center;justify-content:center;font-family:'Segoe Script',cursive;font-size:34px;color:#14204A;position:relative}
-.sign small{position:absolute;top:6px;left:8px;font-family:'Malgun Gothic';font-size:11px;color:#8090B0}
-.chk{display:flex;flex-direction:column;gap:6px}
-.chk div{background:#fff;border-radius:10px;padding:9px 10px;font-weight:bold;font-size:14px;border-left:6px solid #1FA463}
-.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
-.done .ok{width:90px;height:90px;border-radius:50%;background:#1FA463;color:#fff;font-size:52px;line-height:90px}
-.note{background:#FFD23F;color:#14204A;border-radius:14px;padding:14px 16px;max-width:720px;font-size:14px;line-height:1.7}
-.note b{font-family:'GmarketSans'}
-/* paper */
-.paper{width:520px;height:735px;background:#fff;padding:40px 38px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:12px;position:relative}
-.paper h2{text-align:center;font-size:30px;letter-spacing:12px;margin:18px 0 26px}
-table.f{width:100%;border-collapse:collapse;border:2px solid #000}
-table.f td{border:1px solid #000;padding:12px 6px;text-align:center}
-table.f td.k{font-weight:bold;width:20%}
-.foot{border:2px solid #000;border-top:0;text-align:center;padding:18px 10px;line-height:2.4;font-size:13px}
-.foot .to{font-weight:bold;font-size:16px;margin-top:6px}
-.stamp{display:inline-block;font-family:'Segoe Script',cursive;font-size:18px;color:#14204A;margin-left:4px}
-.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.photos div{border:1px solid #000;height:250px;display:flex;flex-direction:column}
-.photos .im{flex:1;background:linear-gradient(135deg,#3C6E91,#7A9F5B);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold}
-.photos .cap{border-top:1px solid #000;padding:6px;text-align:center;font-size:11px}
-.hl{background:#FFD23F}
-</style></head><body>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>출장신고서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
 
-<div class="top">
-  <h1 class="gm">📱 출장신고서 앱 — 시안(확인본)</h1>
-  <p>입주기업 대표가 스마트폰으로 1→6 단계 버튼만 눌러 작성 · 이 화면은 모양 확인용이라 아직 동작하지 않아요 (2차 시안)</p>
+  <!-- ===== 목록 화면 ===== -->
+  <section id="scr-list" class="scr">
+    <header class="bar">
+      <div class="t">📋 내 출장신고서</div>
+      <div class="sub" id="co-badge">회사 정보는 첫 신고서에서 입력해요</div>
+    </header>
+    <div class="body">
+      <div class="big"><span class="gm">저장된 신고서</span><b id="cnt">0</b></div>
+      <div id="list" class="list"></div>
+      <div id="empty" class="empty">
+        <div class="ic">📝</div>
+        <div class="q">아직 신고서가 없어요</div>
+        <div class="muted">아래 <b>＋ 새 신고서</b>를 눌러 시작하세요</div>
+      </div>
+      <div class="warn">완성한 신고서는 <b>PDF 저장</b>이나 <b>카톡 보내기</b>로 꼭 보관하세요. 폰의 브라우저 기록을 지우면 이 목록도 지워져요.</div>
+    </div>
+    <div class="foot"><button id="btn-new" class="btn">＋ 새 신고서</button></div>
+  </section>
+
+  <!-- ===== 작성 화면 ===== -->
+  <section id="scr-edit" class="scr" hidden>
+    <header class="bar">
+      <div class="bar-row">
+        <button id="btn-home" class="home">☰ 목록</button>
+        <div class="t">출장신고서 작성</div>
+      </div>
+      <div class="steps" id="steps"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="stepname" id="stepname">1 / 6 · 기업 정보</div>
+    </header>
+
+    <div class="body">
+      <!-- 1 기업 정보 -->
+      <div class="step" data-step="1">
+        <div class="q">우리 회사 정보</div>
+        <div class="saved" id="saved-msg" hidden>✔ 지난번 입력한 정보를 불러왔어요</div>
+        <label class="fld"><span class="lab">기업명</span><input id="co-name" class="inp" autocomplete="organization"></label>
+        <label class="fld"><span class="lab">사업자번호 (숫자만 쓰면 - 자동)</span><input id="co-bizno" class="inp" inputmode="numeric" maxlength="12" placeholder="123-45-67890"></label>
+        <label class="fld"><span class="lab">입주호실</span>
+          <span class="room">창업보육센터 ( <input id="co-room" class="inp inp-room" inputmode="numeric" maxlength="5"> )호</span></label>
+        <div class="two">
+          <label class="fld"><span class="lab">성명</span><input id="co-person" class="inp" autocomplete="name"></label>
+          <label class="fld wide"><span class="lab">휴대전화</span><input id="co-phone" class="inp" inputmode="tel" maxlength="13" placeholder="010-0000-0000"></label>
+        </div>
+      </div>
+
+      <!-- 2 날짜와 시간 -->
+      <div class="step" data-step="2" hidden>
+        <div class="q">며칠 다녀오셨나요?</div>
+        <label class="fld"><span class="lab">첫날</span><input id="start" type="date" class="inp"></label>
+        <div class="chips" id="chips">
+          <button class="chip" data-days="1">1일</button>
+          <button class="chip" data-days="2">2일</button>
+          <button class="chip" data-days="3">3일</button>
+        </div>
+        <div id="days" class="days"></div>
+        <div class="big"><span class="gm">총 출장시간</span><b id="total">0시간</b></div>
+        <div class="warn">⚠ 한 장에는 <b>같은 장소, 최대 3일</b>까지만 써요.<br>장소가 다르면 신고서를 따로 만들어 주세요.</div>
+      </div>
+
+      <!-- 3 장소와 목적 -->
+      <div class="step" data-step="3" hidden>
+        <div class="q">어디서, 무엇을 했나요?</div>
+        <label class="fld"><span class="lab">출장장소 (기관명 + 장소)</span><input id="place" class="inp" placeholder="예) 한국OO협회 서울교육장"></label>
+        <label class="fld"><span class="lab">출장목적 (무엇을 + 어떻게)</span><textarea id="purpose" class="inp" rows="4" placeholder="예) OO 교육 준비 및 진행"></textarea></label>
+        <div class="card tip"><b>💡 이렇게 쓰면 좋아요</b><br>· 장소: "OO협회 서울교육장" ✔ / "서울" ✘<br>· 목적: "교육 진행 및 실습 강의" ✔ / "업무" ✘</div>
+      </div>
+
+      <!-- 4 증빙 사진 -->
+      <div class="step" data-step="4" hidden>
+        <div class="q">증빙 사진을 넣어 주세요</div>
+        <div class="grid" id="photos">
+          <button class="ph" data-slot="0"><span class="no">1</span><img alt=""><span class="ic">🧑</span><span class="nm">본인 사진</span><span class="tag"></span></button>
+          <button class="ph" data-slot="1"><span class="no">2</span><img alt=""><span class="ic">🏢</span><span class="nm">장소 간판</span><span class="tag"></span></button>
+          <button class="ph" data-slot="2"><span class="no">3</span><img alt=""><span class="ic">🕘</span><span class="nm">날짜 보이는 사진</span><span class="tag"></span></button>
+          <button class="ph" data-slot="3"><span class="no">4</span><img alt=""><span class="ic">🎤</span><span class="nm">활동 사진</span><span class="tag"></span></button>
+        </div>
+        <div class="warn">사진의 <b>촬영 날짜를 자동으로 읽어</b> 출장일과 다르거나 정보가 없으면 빨간색으로 알려줘요. <b>빨간 사진을 누르면 해결 방법이 나와요.</b></div>
+      </div>
+
+      <!-- 5 확인과 서명 -->
+      <div class="step" data-step="5" hidden>
+        <div class="q">빠진 것 없는지 확인</div>
+        <div class="chk" id="checklist"></div>
+        <label class="fld"><span class="lab">신청일 (자동: 첫 출장일)</span><input id="apply-date" type="date" class="inp"></label>
+        <div class="sign-wrap">
+          <canvas id="sign"></canvas>
+          <span class="sign-hint" id="sign-hint">여기에 손가락으로 서명</span>
+          <button id="sign-clear" class="sign-clear">↺ 다시쓰기</button>
+        </div>
+      </div>
+
+      <!-- 6 완성 -->
+      <div class="step" data-step="6" hidden>
+        <div class="done">
+          <div class="ok">✔</div>
+          <div class="q">출장신고서 완성!</div>
+          <div class="muted" id="pdf-name">출장신고서.pdf</div>
+          <button id="btn-share" class="kakao">💬 카톡·문자로 보내기</button>
+          <div class="muted small">누르면 폰의 공유 창이 열려요<br>→ 카카오톡 또는 메시지 선택 → 센터 담당자에게 전송</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot" id="foot-nav">
+      <button id="btn-prev" class="btn ghost">◀ 이전</button>
+      <button id="btn-next" class="btn">다음 ▶</button>
+    </div>
+    <div class="foot" id="foot-done" hidden>
+      <button id="btn-save" class="btn blue">📄 PDF 저장</button>
+      <button id="btn-list" class="btn navy">☰ 목록으로</button>
+    </div>
+  </section>
+
+  <!-- ===== 사진 넣기 창 ===== -->
+  <div id="sheet" class="dim" hidden>
+    <div class="sheet">
+      <div class="q" id="sheet-title">사진 넣기</div>
+      <div class="muted" id="sheet-desc"></div>
+      <button id="sh-camera" class="btn blue">📷 지금 바로 찍기</button>
+      <button id="sh-gallery" class="btn navy">🖼 갤러리에서 고르기</button>
+      <button id="sh-guide" class="btn red" hidden>⚠ 날짜 문제 해결 방법 보기</button>
+      <button id="sh-remove" class="btn gray" hidden>🗑 이 사진 빼기</button>
+      <button id="sh-close" class="close">닫기</button>
+    </div>
+  </div>
+
+  <!-- ===== 촬영정보 없음 안내 ===== -->
+  <section id="scr-noexif" class="scr over" hidden>
+    <header class="bar red">
+      <div class="t">⚠ 날짜·위치가 안 보여요</div>
+      <div class="stepname" id="nx-sub">사진 · 촬영 정보 없음</div>
+    </header>
+    <div class="body">
+      <div class="warn" id="nx-msg">이 사진에는 <b>촬영 날짜·위치 정보가 없어요.</b><br>사진의 <b>상세정보 화면을 캡처</b>해서 한 장 더 넣어 주세요.</div>
+      <div class="card guide android"><b>🤖 갤럭시(안드로이드)</b><br>① <b>갤러리</b> 앱에서 사진 열기<br>② 사진을 <b>위로 밀기</b> (또는 아래 <b>ⓘ</b> 누르기)<br>③ 날짜·시간·지도가 보이면 <b>화면 캡처</b></div>
+      <div class="card guide iphone"><b>🍎 아이폰</b><br>① <b>사진</b> 앱에서 사진 열기<br>② 사진을 <b>위로 밀기</b> (또는 아래 <b>ⓘ</b> 누르기)<br>③ 날짜·시간·지도가 보이면 <b>화면 캡처</b></div>
+      <div class="muted small">💡 카톡으로 받은 사진은 정보가 지워져요. <b>직접 찍은 원본</b>을 넣어 주세요.</div>
+      <img id="nx-cap-preview" class="cap-preview" alt="" hidden>
+    </div>
+    <div class="foot">
+      <button id="nx-capture" class="btn blue">🖼 캡처 넣기</button>
+      <button id="nx-skip" class="btn gray">그냥 쓰기</button>
+    </div>
+  </section>
+
+  <!-- ===== 확인 창 ===== -->
+  <div id="confirm" class="dim" hidden>
+    <div class="dialog">
+      <div class="q" id="cf-msg">삭제할까요?</div>
+      <div class="two">
+        <button id="cf-no" class="btn gray">아니요</button>
+        <button id="cf-yes" class="btn red">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 만드는 중 ===== -->
+  <div id="busy" class="dim" hidden><div class="dialog"><div class="spin"></div><div class="q" id="busy-msg">PDF 만드는 중…</div></div></div>
+
+  <div id="toast" class="toast"></div>
 </div>
 
-<div class="sec">① 휴대폰 화면 (6단계)</div>
-<div class="row">
+<!-- 숨은 파일 선택 -->
+<input id="in-camera" type="file" accept="image/*" capture="environment" hidden>
+<input id="in-gallery" type="file" accept="image/*" hidden>
+<input id="in-capture" type="file" accept="image/*" hidden>
 
-<!-- 1 -->
-<div class="phone"><div class="scr">
-  <div class="bar"><div class="t">출장신고서 작성</div><div class="steps"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><div class="stepname">1 / 6 · 기업 정보</div></div>
-  <div class="body">
-    <div class="q">우리 회사 정보</div>
-    <div class="saved">✔ 지난번 입력한 정보를 불러왔어요</div>
-    <div><div class="lab">기업명</div><div class="inp ok">OO기업</div></div>
-    <div><div class="lab">사업자번호 (숫자만 쓰면 - 자동)</div><div class="inp ok">123-45-67890</div></div>
-    <div><div class="lab">입주호실</div><div class="inp ok">창업보육센터 ( 105 )호</div></div>
-    <div style="display:flex;gap:8px"><div style="flex:1"><div class="lab">성명</div><div class="inp ok">홍길동</div></div><div style="flex:1.4"><div class="lab">휴대전화</div><div class="inp ok">010-0000-0000</div></div></div>
-  </div>
-  <div class="btn">다음 ▶</div>
-</div></div>
+<!-- PDF용 서류를 그리는 곳 (화면 밖) -->
+<div id="paper-host" aria-hidden="true"></div>
 
-<!-- 2 -->
-<div class="phone"><div class="scr">
-  <div class="bar"><div class="t">출장신고서 작성</div><div class="steps"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="stepname">2 / 6 · 날짜와 시간</div></div>
-  <div class="body">
-    <div class="q">며칠 다녀오셨나요?</div>
-    <div><div class="lab">첫날</div><div class="inp">📅 2026. 10. 2 (금)</div></div>
-    <div class="chips"><div class="chip">1일</div><div class="chip on">2일</div><div class="chip">3일</div></div>
-    <div class="day"><span class="d">10/2(금)</span><span class="tm">09:00</span>~<span class="tm">18:00</span><span class="h">9시간</span></div>
-    <div class="day"><span class="d">10/3(토)</span><span class="tm">09:00</span>~<span class="tm">18:00</span><span class="h">9시간</span></div>
-    <div class="big"><span class="gm">총 출장시간</span><b>18시간</b></div>
-    <div class="warn">⚠ 한 장에는 <b>같은 장소, 최대 3일</b>까지만 써요.<br>장소가 다르면 신고서를 따로 만들어 주세요.</div>
-  </div>
-  <div class="btn">다음 ▶</div>
-</div></div>
-
-<!-- 3 -->
-<div class="phone"><div class="scr">
-  <div class="bar"><div class="t">출장신고서 작성</div><div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><div class="stepname">3 / 6 · 장소와 목적</div></div>
-  <div class="body">
-    <div class="q">어디서, 무엇을 했나요?</div>
-    <div><div class="lab">출장장소 (기관명 + 장소)</div><div class="inp ok">한국OO협회 서울교육장</div></div>
-    <div><div class="lab">출장목적 (무엇을 + 어떻게)</div><div class="inp ok" style="height:110px">OO 교육 준비 및 진행<br>배터리 모듈 구성 실습 강의</div></div>
-    <div class="card" style="font-size:12.5px;line-height:1.6"><b style="color:#2F5BEA">💡 이렇게 쓰면 좋아요</b><br>· 장소: "OO협회 서울교육장" ✔ / "서울" ✘<br>· 목적: "교육 진행 및 실습 강의" ✔ / "업무" ✘</div>
-  </div>
-  <div class="btn">다음 ▶</div>
-</div></div>
-
-<!-- 4 -->
-<div class="phone"><div class="scr">
-  <div class="bar"><div class="t">출장신고서 작성</div><div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="stepname">4 / 6 · 증빙 사진 4장</div></div>
-  <div class="body">
-    <div class="q">증빙 사진을 넣어 주세요</div>
-    <div class="grid">
-      <div class="ph fill"><span class="no">1</span>🧑 본인 사진<span class="tag">✔ 10/2 촬영</span></div>
-      <div class="ph fill"><span class="no">2</span>🏢 장소 간판<span class="tag">✔ 10/2 촬영</span></div>
-      <div class="ph fill"><span class="no">3</span>🕘 날짜 보이는 사진<span class="tag bad">⚠ 날짜·위치 정보 없음</span></div>
-      <div class="ph"><span class="no">4</span><span class="ic">📷</span>활동 사진<br>(강의·회의 모습)<br>눌러서 넣기</div>
-    </div>
-    <div class="warn">사진의 <b>촬영 날짜를 자동으로 읽어</b> 출장일과 다르거나 정보가 없으면 빨간색으로 알려줘요. <b>③을 누르면 해결 방법이 나와요 →</b></div>
-  </div>
-  <div class="btn">다음 ▶</div>
-</div></div>
-
-<!-- 4-1 사진 넣는 방법 -->
-<div class="phone"><div class="scr" style="position:relative">
-  <div class="bar"><div class="t">출장신고서 작성</div><div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="stepname">4 / 6 · 사진 칸을 눌렀을 때</div></div>
-  <div class="body" style="opacity:.35"><div class="q">증빙 사진을 넣어 주세요</div><div class="grid"><div class="ph"></div><div class="ph"></div><div class="ph"></div><div class="ph"></div></div></div>
-  <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:18px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 20px rgba(0,0,0,.25)">
-    <div class="q">④ 활동 사진 넣기</div>
-    <div style="font-size:12.5px;color:#4A5578">강의·회의하는 모습이 보이는 사진</div>
-    <div style="background:#2F5BEA;color:#fff;border-radius:14px;padding:16px;font-family:'GmarketSans';font-weight:700;font-size:17px;text-align:center">📷 지금 바로 찍기</div>
-    <div style="background:#14204A;color:#fff;border-radius:14px;padding:16px;font-family:'GmarketSans';font-weight:700;font-size:17px;text-align:center">🖼 갤러리에서 고르기</div>
-    <div style="text-align:center;font-weight:bold;color:#8090B0;padding:6px">닫기</div>
-  </div>
-</div></div>
-
-<!-- 4-2 정보 없을 때 -->
-<div class="phone"><div class="scr">
-  <div class="bar" style="background:#D62F2F"><div class="t">⚠ 날짜·위치가 안 보여요</div><div class="stepname">③ 사진 · 촬영 정보 없음</div></div>
-  <div class="body" style="gap:8px">
-    <div class="warn" style="font-size:13px">이 사진에는 <b>촬영 날짜·위치 정보가 없어요.</b><br>사진의 <b>상세정보 화면을 캡처</b>해서 한 장 더 넣어 주세요.</div>
-    <div class="card" style="font-size:12.5px;line-height:1.65;border-color:#2F5BEA">
-      <b style="color:#2F5BEA;font-size:14px">🤖 갤럭시(안드로이드)</b><br>
-      ① <b>갤러리</b> 앱에서 사진 열기<br>
-      ② 사진을 <b>위로 밀기</b> (또는 아래 <b>ⓘ</b> 누르기)<br>
-      ③ 날짜·시간·지도가 보이면 <b>화면 캡처</b>
-    </div>
-    <div class="card" style="font-size:12.5px;line-height:1.65;border-color:#14204A">
-      <b style="color:#14204A;font-size:14px">🍎 아이폰</b><br>
-      ① <b>사진</b> 앱에서 사진 열기<br>
-      ② 사진을 <b>위로 밀기</b> (또는 아래 <b>ⓘ</b> 누르기)<br>
-      ③ 날짜·시간·지도가 보이면 <b>화면 캡처</b>
-    </div>
-    <div style="font-size:11.5px;color:#4A5578">💡 카톡으로 받은 사진은 정보가 지워져요. <b>직접 찍은 원본</b>을 넣어 주세요.</div>
-  </div>
-  <div class="btn2"><div style="background:#2F5BEA">🖼 캡처 넣기</div><div style="background:#8090B0">그냥 쓰기</div></div>
-</div></div>
-
-<!-- 5 -->
-<div class="phone"><div class="scr">
-  <div class="bar"><div class="t">출장신고서 작성</div><div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="stepname">5 / 6 · 확인하고 서명</div></div>
-  <div class="body">
-    <div class="q">빠진 것 없는지 확인</div>
-    <div class="chk">
-      <div>✔ 기업 정보</div>
-      <div>✔ 10/2~10/3 · 총 18시간</div>
-      <div>✔ 장소 · 목적</div>
-      <div style="border-left-color:#D62F2F">✘ 사진 3장 / 4장 → <u>4단계로</u></div>
-    </div>
-    <div><div class="lab">신청일 (자동: 첫 출장일)</div><div class="inp ok">2026년 10월 2일</div></div>
-    <div class="sign"><small>손가락으로 서명 · 다시쓰기 ↺</small>Hong</div>
-  </div>
-  <div class="btn">신고서 만들기 ▶</div>
-</div></div>
-
-<!-- 6 -->
-<div class="phone"><div class="scr">
-  <div class="bar"><div class="t">출장신고서 작성</div><div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="stepname">6 / 6 · 완성</div></div>
-  <div class="body"><div class="done">
-    <div class="ok">✔</div>
-    <div class="q">출장신고서 완성!</div>
-    <div style="font-size:13px;color:#4A5578">출장신고서_OO기업_10월2일~10월3일.pdf<br>(1쪽 신고서 + 2쪽 증빙사진)</div>
-    <div style="background:#FEE500;color:#191919;border-radius:14px;padding:16px;width:100%;font-family:'GmarketSans';font-weight:700;font-size:18px">💬 카톡·문자로 보내기</div>
-    <div style="font-size:12px;color:#4A5578;line-height:1.6">누르면 폰의 공유 창이 열려요<br>→ 카카오톡 또는 메시지 선택 → 센터 담당자에게 전송</div>
-  </div></div>
-  <div class="btn2"><div style="background:#2F5BEA">📄 PDF 저장</div><div style="background:#14204A">✏ 새로 쓰기</div></div>
-</div></div>
-
-</div>
-
-<div class="sec">② 나오는 서류 (A4 2쪽 · 기존 양식 그대로)</div>
-<div class="row">
-  <div class="paper">
-    <h2>출장신고서</h2>
-    <table class="f">
-      <tr><td class="k">기 업 명</td><td>OO기업</td><td class="k">사업자번호</td><td>123-45-67890</td></tr>
-      <tr><td class="k">입주호실</td><td colspan="3">서울특별시남부여성발전센터 창업보육센터 ( 105 )호</td></tr>
-      <tr><td class="k">성&nbsp;&nbsp;&nbsp;명</td><td>홍길동</td><td class="k">휴대전화</td><td>010-0000-0000</td></tr>
-      <tr><td class="k">출장일시</td><td>10/2~10/3</td><td class="k">출장시간</td><td style="line-height:1.6">10/2 09:00~18:00 (9시간)<br>10/3 09:00~18:00 (9시간)<br><b>총 18시간</b></td></tr>
-      <tr><td class="k">출장장소</td><td colspan="3">한국OO협회 서울교육장</td></tr>
-      <tr><td class="k" style="padding:28px 6px">출장목적</td><td colspan="3">OO 교육 준비 및 진행<br>배터리 모듈 구성 실습 강의</td></tr>
-    </table>
-    <div class="foot">상기 본인은 위와 같이 출장신고서 및 증빙을 제출합니다.<br>2026년 10월 2일<br><span style="display:block;text-align:right;padding-right:10px">신 청 인 : 홍길동 <span class="stamp">Hong</span></span><div class="to">서울특별시남부여성발전센터소장 귀하</div></div>
-    <div style="font-size:10.5px;margin-top:4px">※출장일과 출장시간 입증이 가능한 증빙 제출 필수.</div>
-  </div>
-  <div class="paper">
-    <div style="font-weight:bold;font-size:14px">[첨부1] 증빙 사진 — OO 교육 준비 및 진행</div>
-    <div class="photos">
-      <div><div class="im">🧑 본인 사진</div><div class="cap">① 본인 · 10/2(금) 촬영</div></div>
-      <div><div class="im">🏢 장소 간판</div><div class="cap">② 장소 · 10/2(금) 촬영</div></div>
-      <div><div class="im">🕘 날짜 보이는 사진</div><div class="cap">③ 날짜 · 10/3(토) 촬영</div></div>
-      <div><div class="im">🎤 활동 사진</div><div class="cap">④ 활동 · 10/3(토) 촬영</div></div>
-    </div>
-  </div>
-  <div class="note">
-    <b>📝 정해 둔 규칙</b><br>
-    · "출장시간 (인정시간)" → <b>"출장시간"</b>으로 바꿈<br>
-    · 시간 넣으면 하루씩 자동 계산 + 총합 (샘플처럼 점심시간은 빼지 않음)<br>
-    · 같은 장소 · 최대 3일까지만 선택 가능 (4일 이상은 버튼이 없음)<br>
-    · 기업 정보는 폰에 저장돼서 다음엔 다시 안 써도 됨<br>
-    · 사진 4칸에 "무슨 사진인지" 안내 + 촬영 날짜 자동 확인<br>
-    · 서명은 손가락으로 (도장 대신), 신청인에는 이름만<br>
-    · 날짜는 모두 <b>10/2~10/3</b> 모양 (파일 이름에는 / 를 못 써서 10월2일~10월3일)<br>
-    · 사진은 바로 찍기 / 갤러리 고르기 둘 다 가능<br>
-    · 날짜·위치 정보가 없으면 상세정보 캡처 안내 (갤럭시·아이폰 방법)<br>
-    · 완성 후 <b>카톡·문자로 보내기</b> 버튼 (폰 공유 창 사용)
-  </div>
-</div>
-
-</body></html>
+<script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="paper.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
