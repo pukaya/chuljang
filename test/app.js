@@ -491,6 +491,21 @@
     } else { download(); openMailto(); toast('PDF를 저장했어요. 열린 메일에 다운로드 폴더의 PDF를 첨부해 주세요.'); }
   });
 
+  // Gmail·네이버 메일(웹): PDF 저장 + 주소 복사 + 메일 쓰기 화면 열기 (첨부는 직접)
+  function webMail(kind) {
+    if (!pdfBlob) return toast('PDF를 만드는 중이에요. 잠시 뒤 눌러 주세요.');
+    download(); copyMail();
+    var url = kind === 'gmail'
+      ? 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(MAIL_TO) + '&su=' + encodeURIComponent(baseName()) +
+        '&body=' + encodeURIComponent('출장신고서를 보내드립니다.')
+      : 'https://mail.naver.com/v2/new';
+    window.open(url, '_blank');
+    toast(kind === 'gmail' ? 'PDF를 저장했어요. Gmail에서 📎로 PDF를 첨부해 주세요.'
+      : 'PDF 저장·주소 복사 완료! 받는 사람 칸에 붙여넣고 📎로 PDF를 첨부해 주세요.');
+  }
+  $('#btn-gmail').addEventListener('click', function () { webMail('gmail'); });
+  $('#btn-naver').addEventListener('click', function () { webMail('naver'); });
+
   // 카톡·네이버 등 앱 안 브라우저면 크롬·사파리로 다시 열기 (파일 공유가 되도록)
   function inApp() { return /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent); }
   if (/KAKAOTALK/i.test(navigator.userAgent)) {
