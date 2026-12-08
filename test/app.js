@@ -505,6 +505,16 @@
     } else { download(); openMailto(); toast('PDF를 저장했어요. 열린 메일에 다운로드 폴더의 PDF를 첨부해 주세요.'); }
   });
 
+  // 카톡으로 보내기: 폰 공유 창에서 카카오톡 선택 → PDF 파일 그대로 전송
+  $('#btn-kakao').addEventListener('click', function () {
+    if (!pdfBlob) return toast('PDF를 만드는 중이에요. 잠시 뒤 눌러 주세요.');
+    var file = new File([pdfBlob], pdfName(), { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      toast('공유 창에서 카카오톡을 골라 주세요');
+      navigator.share({ files: [file], title: baseName() }).catch(function (e) { if (e && e.name !== 'AbortError') { download(); toast('PDF를 저장했어요. 카톡에서 파일로 보내 주세요.'); } });
+    } else { download(); toast('이 화면에선 바로 공유가 안 돼요. 저장된 PDF를 카톡에서 파일로 보내 주세요.'); }
+  });
+
   // Gmail·네이버 메일(웹): PDF 저장 + 주소 복사 + 메일 쓰기 화면 열기 (첨부는 직접)
   function webMail(kind) {
     if (!pdfBlob) return toast('PDF를 만드는 중이에요. 잠시 뒤 눌러 주세요.');
