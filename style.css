@@ -936,3 +936,9 @@ textarea.inp {
 /* 시간이 잘못된 날 */
 .day.bad{border-color:#D62F2F}
 .day.bad .h{background:#D62F2F}
+
+.kakao.mail { background: #2F5BEA; color: #fff; }
+.mailpick { display: flex; gap: 8px; width: 100%; margin: 12px 0 4px; }
+.mailpick .mp { flex: 1; border: none; border-radius: 12px; padding: 13px 6px; color: #fff; font-family: 'GmarketSans', sans-serif; font-weight: 700; font-size: 15px; }
+.mailpick .gmail { background: #D93025; }
+.mailpick .naver { background: #03A94D; }

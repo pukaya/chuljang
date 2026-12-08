@@ -114,7 +114,7 @@
           '<span class="badge ' + (done ? 'done">✅ 완성' : 'draft">✏ 작성중') + '</span></div>' +
           '<div class="it-place">' + esc(r.place || '(장소 미입력)') + '</div>' +
           '<div class="it-btns">' +
-          (done ? '<button data-act="pdf">💬 보내기</button><button data-act="open">고치기</button>'
+          (done ? '<button data-act="pdf">📧 보내기</button><button data-act="open">고치기</button>'
                 : '<button data-act="open">이어쓰기</button>') +
           '<button data-act="copy">복사</button><button data-act="del">삭제</button></div></div>';
       }).join('');
@@ -410,11 +410,15 @@
   $('#btn-list').addEventListener('click', function () { show('#scr-list'); renderList(); });
 
   // ---------- PDF ----------
-  function pdfName() {
+  // 파일 이름: 해당월_호실_회사명_출장신고서 (월은 출장 시작일 기준)
+  var MAIL_TO = 'nbchangbo@scup.or.kr';
+  function baseName() {
     var nm = (cur.company.name || '기업').replace(/[\\/:*?"<>|\s]/g, '');
-    var a = mdKor(cur.start), b = cur.days > 1 ? '~' + mdKor(addDays(cur.start, cur.days - 1)) : '';
-    return '출장신고서_' + nm + '_' + a + b + '.pdf';
+    var d = parseD(cur.start), mon = d ? (d.getMonth() + 1) + '월' : '';
+    var room = cur.company.room ? cur.company.room + '호' : '';
+    return [mon, room, nm, '출장신고서'].filter(Boolean).join('_');
   }
+  function pdfName() { return baseName() + '.pdf'; }
   function paperData() {
     var times = cur.times.map(function (t, i) { return { date: addDays(cur.start, i), s: t.s, e: t.e, hours: hoursOf(t) }; });
     return {
@@ -428,12 +432,31 @@
   function busy(msg) { $('#busy').hidden = !msg; if (msg) $('#busy-msg').textContent = msg; }
   function makePdf() {
     busy('PDF 만드는 중…');
-    var host = $('#paper-host');
-    host.innerHTML = window.renderPaper(paperData());
+    var host = $('#paper-host'), pd0 = paperData();
+    // 사진마다 가로·세로 크기를 재서 서류 배치에 넘김
+    function size(src) {
+      return new Promise(function (ok) {
+        if (!src) return ok(null);
+        var im = new Image(); im.onload = function () { ok([im.naturalWidth, im.naturalHeight]); }; im.onerror = function () { ok(null); }; im.src = src;
+      });
+    }
+    return Promise.all(pd0.photos.map(function (p) {
+      return Promise.all([size(p.img), size(p.capture)]).then(function (z) {
+        if (z[0]) { p.w = z[0][0]; p.h = z[0][1]; }
+        if (z[1]) { p.cw = z[1][0]; p.ch = z[1][1]; }
+      });
+    })).then(function () {
+    host.innerHTML = window.renderPaper(pd0);
     var imgs = $$('img', host).map(function (im) { return im.complete ? Promise.resolve() : new Promise(function (ok) { im.onload = im.onerror = ok; }); });
     var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     return Promise.all(imgs.concat([fonts])).then(function () {
       var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      // 출퇴근 보고 프로그램이 읽을 수 있게 호실·날짜·시간·장소·목적을 파일 정보에 넣음 (전화·사업자번호는 넣지 않음)
+      var pd = paperData();
+      pdf.setProperties({ title: 'Trip report', subject: 'SJSTRIP1:' + encodeURIComponent(JSON.stringify({
+        room: pd.company.room || '', name: pd.company.name || '', place: pd.place || '', purpose: pd.purpose || '',
+        times: pd.times.map(function (t) { return { date: t.date, s: t.s, e: t.e, h: Math.round(t.hours * 100) / 100 }; })
+      })) });
       var pages = $$('.pg', host), chain = Promise.resolve();
       pages.forEach(function (pg, i) {
         chain = chain.then(function () {
@@ -444,6 +467,7 @@
         });
       });
       return chain.then(function () { pdfBlob = pdf.output('blob'); host.innerHTML = ''; busy(false); });
+    });
     });
   }
   function enterDone() {
@@ -459,13 +483,52 @@
     if (!pdfBlob) return toast('PDF를 만드는 중이에요. 잠시 뒤 눌러 주세요.');
     download(); toast('PDF를 저장했어요 (다운로드 폴더)');
   });
+  // 메일로 보내기: 받는 주소를 복사해 두고 폰 공유 창을 열어 PDF를 메일 앱에 자동 첨부
+  function copyMail() {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(MAIL_TO).catch(function () {});
+    var t = document.createElement('textarea'); t.value = MAIL_TO; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); } catch (e) {} t.remove(); return Promise.resolve();
+  }
+  function openMailto() {
+    location.href = 'mailto:' + MAIL_TO + '?subject=' + encodeURIComponent(baseName()) +
+      '&body=' + encodeURIComponent('출장신고서를 보내드립니다.\n(다운로드 폴더의 ' + pdfName() + ' 파일을 첨부해 주세요)');
+  }
   $('#btn-share').addEventListener('click', function () {
     if (!pdfBlob) return toast('PDF를 만드는 중이에요. 잠시 뒤 눌러 주세요.');
     var file = new File([pdfBlob], pdfName(), { type: 'application/pdf' });
+    copyMail();
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: '출장신고서' }).catch(function (e) { if (e && e.name !== 'AbortError') { download(); toast('공유가 안 돼서 PDF로 저장했어요. 카톡에서 파일로 보내 주세요.'); } });
-    } else { download(); toast(inApp() ? '앱 안 브라우저라 공유가 안 돼요. 저장된 PDF를 카톡에서 파일로 보내 주세요.' : '이 브라우저는 바로 공유가 안 돼요. 저장된 PDF를 카톡에서 파일로 보내 주세요.'); }
+      toast('받는 주소를 복사했어요. 메일 앱의 받는 사람 칸에 붙여넣기 하세요.');
+      navigator.share({ files: [file], title: baseName(), text: baseName() }).catch(function (e) {
+        if (e && e.name !== 'AbortError') { download(); openMailto(); toast('PDF를 저장했어요. 메일에 직접 첨부해 주세요.'); }
+      });
+    } else { download(); openMailto(); toast('PDF를 저장했어요. 열린 메일에 다운로드 폴더의 PDF를 첨부해 주세요.'); }
   });
+
+  // 카톡으로 보내기: 폰 공유 창에서 카카오톡 선택 → PDF 파일 그대로 전송
+  $('#btn-kakao').addEventListener('click', function () {
+    if (!pdfBlob) return toast('PDF를 만드는 중이에요. 잠시 뒤 눌러 주세요.');
+    var file = new File([pdfBlob], pdfName(), { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      toast('공유 창에서 카카오톡을 골라 주세요');
+      navigator.share({ files: [file], title: baseName() }).catch(function (e) { if (e && e.name !== 'AbortError') { download(); toast('PDF를 저장했어요. 카톡에서 파일로 보내 주세요.'); } });
+    } else { download(); toast('이 화면에선 바로 공유가 안 돼요. 저장된 PDF를 카톡에서 파일로 보내 주세요.'); }
+  });
+
+  // Gmail·네이버 메일(웹): PDF 저장 + 주소 복사 + 메일 쓰기 화면 열기 (첨부는 직접)
+  function webMail(kind) {
+    if (!pdfBlob) return toast('PDF를 만드는 중이에요. 잠시 뒤 눌러 주세요.');
+    download(); copyMail();
+    var url = kind === 'gmail'
+      ? 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(MAIL_TO) + '&su=' + encodeURIComponent(baseName()) +
+        '&body=' + encodeURIComponent('출장신고서를 보내드립니다.')
+      : 'https://mail.naver.com/v2/new';
+    window.open(url, '_blank');
+    toast(kind === 'gmail' ? 'PDF를 저장했어요. Gmail에서 📎로 PDF를 첨부해 주세요.'
+      : 'PDF 저장·주소 복사 완료! 받는 사람 칸에 붙여넣고 📎로 PDF를 첨부해 주세요.');
+  }
+  $('#btn-gmail').addEventListener('click', function () { webMail('gmail'); });
+  $('#btn-naver').addEventListener('click', function () { webMail('naver'); });
 
   // 카톡·네이버 등 앱 안 브라우저면 크롬·사파리로 다시 열기 (파일 공유가 되도록)
   function inApp() { return /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent); }
