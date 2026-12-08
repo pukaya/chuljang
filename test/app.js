@@ -432,8 +432,21 @@
   function busy(msg) { $('#busy').hidden = !msg; if (msg) $('#busy-msg').textContent = msg; }
   function makePdf() {
     busy('PDF 만드는 중…');
-    var host = $('#paper-host');
-    host.innerHTML = window.renderPaper(paperData());
+    var host = $('#paper-host'), pd0 = paperData();
+    // 사진마다 가로·세로 크기를 재서 서류 배치에 넘김
+    function size(src) {
+      return new Promise(function (ok) {
+        if (!src) return ok(null);
+        var im = new Image(); im.onload = function () { ok([im.naturalWidth, im.naturalHeight]); }; im.onerror = function () { ok(null); }; im.src = src;
+      });
+    }
+    return Promise.all(pd0.photos.map(function (p) {
+      return Promise.all([size(p.img), size(p.capture)]).then(function (z) {
+        if (z[0]) { p.w = z[0][0]; p.h = z[0][1]; }
+        if (z[1]) { p.cw = z[1][0]; p.ch = z[1][1]; }
+      });
+    })).then(function () {
+    host.innerHTML = window.renderPaper(pd0);
     var imgs = $$('img', host).map(function (im) { return im.complete ? Promise.resolve() : new Promise(function (ok) { im.onload = im.onerror = ok; }); });
     var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     return Promise.all(imgs.concat([fonts])).then(function () {
@@ -454,6 +467,7 @@
         });
       });
       return chain.then(function () { pdfBlob = pdf.output('blob'); host.innerHTML = ''; busy(false); });
+    });
     });
   }
   function enterDone() {

@@ -141,76 +141,103 @@ window.renderPaper = function (r) {
     '<div style="font-size:12px; margin-top:10px; color:#111;">※출장일과 출장시간 입증이 가능한 증빙 제출 필수.</div>' +
   '</div>';
 
-  // Page 2: 증빙 사진
-  var photos = Array.isArray(r.photos) ? r.photos : [];
-  var defaultKinds = ['본인', '장소', '날짜', '활동'];
-  var circles = ['①', '②', '③', '④'];
-
-  var photoCardsHTML = '';
-  for (var i = 0; i < 4; i++) {
-    var p = photos[i] || {};
-    var kind = esc(p.kind || defaultKinds[i]);
-    var circ = circles[i];
-
-    var takenText = '촬영정보 없음';
-    if (p.taken) {
-      var dShort = formatDateShort(p.taken);
-      var wDay = getWeekDay(p.taken);
-      takenText = wDay ? dShort + '(' + wDay + ') 촬영' : dShort + ' 촬영';
-    }
-    var caption = circ + ' ' + kind + ' · ' + takenText;
-
-    var imgTag = '';
-    if (p.img) {
-      imgTag = '<img src="' + esc(p.img) + '" alt="" style="max-width:100%; max-height:490px; display:block;" />';
-    }
-
-    // 출력본에는 글자 없이 사진만 (요청 12-08)
-    photoCardsHTML += '<div style="height:490px; display:flex; align-items:center; justify-content:center; overflow:hidden;">' +
-        imgTag +
-    '</div>';
+  // ---------- 첨부 쪽: 가로·세로에 따라 크고 작게, 테트리스처럼 A4를 채우는 배치 (12-08) ----------
+  // 사진을 둘씩 묶어 '옆으로 붙이기 / 위아래 붙이기'를 반복하는 모든 조합을 시험해서
+  // ① 쪽을 많이 채우고 ② 사진이 덜 잘리고 ③ 크기가 너무 차이 나지 않는 배치를 고른다
+  function perms(a) {
+    if (a.length < 2) return [a.slice()];
+    var out = [];
+    a.forEach(function (x, i) {
+      perms(a.slice(0, i).concat(a.slice(i + 1))).forEach(function (r) { out.push([x].concat(r)); });
+    });
+    return out;
   }
-
-  var page2 = '<div class="pg" style="' + pgStyle + '">' +
-    '<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">' +
-      photoCardsHTML +
-    '</div>' +
-  '</div>';
-
-  // Page 3: 촬영정보 캡처 (Optional)
-  var captureList = [];
-  for (var j = 0; j < photos.length; j++) {
-    var itemPhoto = photos[j];
-    if (itemPhoto && itemPhoto.capture) {
-      captureList.push({
-        photo: itemPhoto,
-        index: j
+  function trees(list) { // 순서대로 놓인 사진들로 만들 수 있는 모든 붙이기 모양
+    if (list.length === 1) return [{ leaf: list[0], a: list[0].a }];
+    var out = [];
+    for (var k = 1; k < list.length; k++) {
+      trees(list.slice(0, k)).forEach(function (L) {
+        trees(list.slice(k)).forEach(function (R) {
+          out.push({ dir: 'h', L: L, R: R, a: L.a + R.a });                 // 옆으로
+          out.push({ dir: 'v', L: L, R: R, a: 1 / (1 / L.a + 1 / R.a) });  // 위아래
+        });
       });
     }
+    return out;
   }
-
-  var page3 = '';
-  if (captureList.length > 0) {
-    var captureCardsHTML = '';
-    for (var k = 0; k < captureList.length; k++) {
-      var cpItem = captureList[k];
-      var cp = cpItem.photo;
-      var cIdx = cpItem.index;
-      var cKind = esc(cp.kind || defaultKinds[cIdx] || '');
-      var cCirc = circles[cIdx] || '';
-      var cCaption = cCirc + ' ' + cKind + ' 사진의 촬영정보';
-
-      captureCardsHTML += '<div style="height:490px; display:flex; align-items:center; justify-content:center; overflow:hidden;">' +
-          '<img src="' + esc(cp.capture) + '" alt="" style="max-width:100%; max-height:490px; display:block;" />' +
-      '</div>';
+  function placeCells(t, x, y, w, h, g, out) {
+    if (t.leaf) { out.push({ it: t.leaf, x: x, y: y, w: w, h: h }); return; }
+    if (t.dir === 'h') {
+      var w1 = (w - g) * t.L.a / (t.L.a + t.R.a);
+      placeCells(t.L, x, y, w1, h, g, out); placeCells(t.R, x + w1 + g, y, w - w1 - g, h, g, out);
+    } else {
+      var h1 = (h - g) * (1 / t.L.a) / (1 / t.L.a + 1 / t.R.a);
+      placeCells(t.L, x, y, w, h1, g, out); placeCells(t.R, x, y + h1 + g, w, h - h1 - g, g, out);
     }
-
-    page3 = '<div class="pg" style="' + pgStyle + '">' +
-      '<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">' +
-        captureCardsHTML +
+  }
+  var MAX_CROP = 0.22; // 사진 끝이 최대 22%까지만 잘리게
+  function packHTML(items, W, H, g) {
+    if (!items.length) return '';
+    var best = null;
+    perms(items).forEach(function (ord) {
+      trees(ord).forEach(function (t) {
+        // 쪽을 꽉 채울 수 있으면 채우고(조금 잘림), 아니면 비율대로 줄여 가운데 둔다
+        var boxA = W / H, pick = null;
+        [1 + MAX_CROP, 1.15, 1.08, 1].some(function (st) {
+          var fw = W, fh = H;
+          if (t.a > boxA * st) fh = W / t.a * st; else if (t.a < boxA / st) fw = H * t.a * st;
+          var cells = []; placeCells(t, 0, 0, fw, fh, g, cells);
+          var crop = 0, areas = [];
+          cells.forEach(function (c) {
+            var ca = c.w / c.h; crop = Math.max(crop, Math.max(ca / c.it.a, c.it.a / ca) - 1);
+            areas.push(c.w * c.h);
+          });
+          if (crop > MAX_CROP + 0.02 && st > 1) return false;
+          pick = { fw: fw, fh: fh, cells: cells, crop: crop, areas: areas }; return true;
+        });
+        var fw = pick.fw, fh = pick.fh, cells = pick.cells, crop = pick.crop, areas = pick.areas;
+        var even = Math.min.apply(null, areas) / Math.max.apply(null, areas);
+        var score = Math.pow((fw * fh) / (W * H), 2) * Math.pow(even, 0.25) * (1 - crop * 0.6);
+        if (!best || score > best.score + 1e-6) best = { score: score, cells: cells, w: fw, h: fh };
+      });
+    });
+    return '<div style="position:relative; margin:0 auto; width:' + Math.round(best.w) + 'px; height:' + Math.round(best.h) + 'px;">' +
+      best.cells.map(function (c) {
+        // 칸을 꽉 채우도록 사진 크기를 계산하고 넘치는 부분은 가운데 기준으로 잘라냄
+        var iw, ih;
+        if (c.it.a > c.w / c.h) { ih = c.h; iw = c.h * c.it.a; } else { iw = c.w; ih = c.w / c.it.a; }
+        return '<div style="position:absolute; overflow:hidden; left:' + Math.round(c.x) + 'px; top:' + Math.round(c.y) + 'px; width:' + Math.round(c.w) + 'px; height:' + Math.round(c.h) + 'px;">' +
+          '<img src="' + esc(c.it.src) + '" alt="" style="position:absolute; display:block; max-width:none; left:' + Math.round((c.w - iw) / 2) + 'px; top:' + Math.round((c.h - ih) / 2) + 'px; width:' + Math.round(iw) + 'px; height:' + Math.round(ih) + 'px;" />' +
+        '</div>';
+      }).join('') + '</div>';
+  }
+  function attachPage(title, items) {
+    var BOX_W = 682, BOX_H = 1003 - 84, PAD = 8, GAP = 6;
+    var info = [];
+    if (place_) info.push('<span style="font-weight:800; color:#14204A;">출장 장소</span>&nbsp; ' + place_);
+    if (purposeFirstLine) info.push('<span style="font-weight:800; color:#14204A;">출장 목적</span>&nbsp; ' + purposeFirstLine);
+    return '<div class="pg" style="' + pgStyle + '">' +
+      '<div style="border-bottom:2.5px solid #14204A; padding-bottom:8px; margin-bottom:12px;">' +
+        '<div style="font-size:20px; font-weight:800; color:#14204A;">' + title + '</div>' +
+        '<div style="font-size:14px; color:#222; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + info.join('<span style="color:#999;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>') + '</div>' +
+      '</div>' +
+      '<div style="border:1.5px solid #14204A; border-radius:6px; padding:' + PAD + 'px; background:#F3F5FA;">' +
+        packHTML(items, BOX_W - PAD * 2 - 3, BOX_H - PAD * 2 - 3, GAP) +
       '</div>' +
     '</div>';
   }
+  var place_ = place;
+  function ratio(w, h) { return w > 0 && h > 0 ? w / h : 4 / 3; }
+
+  var photos = Array.isArray(r.photos) ? r.photos : [];
+  var photoItems = [], capItems = [];
+  photos.forEach(function (p) {
+    if (!p) return;
+    if (p.img) photoItems.push({ src: p.img, a: ratio(p.w, p.h) });
+    if (p.capture) capItems.push({ src: p.capture, a: ratio(p.cw, p.ch) });
+  });
+  var page2 = attachPage('[첨부1] 증빙 사진', photoItems);
+  var page3 = capItems.length ? attachPage('[첨부2] 촬영정보 캡처', capItems) : '';
 
   return page1 + page2 + page3;
 };
